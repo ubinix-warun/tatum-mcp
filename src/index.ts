@@ -16,6 +16,7 @@ import { ToolExecutionContext } from './types.js';
 import { GatewayService, GATEWAY_TOOLS } from './services/gateway.js';
 import { DataService, DATA_TOOLS } from './services/data.js';
 import { BitcoinService, BITCOIN_TOOLS } from './services/bitcoin.js';
+import { SolanaNftService, SOLANA_NFT_TOOLS } from './services/solana-nft.js';
 
 // Inline environment validation functions
 function validateEnvironment(): void {
@@ -40,6 +41,7 @@ class TatumMCPServer {
   private gatewayService?: GatewayService;
   private dataService?: DataService;
   private bitcoinService?: BitcoinService;
+  private solanaNftService?: SolanaNftService;
 
   constructor() {
     this.server = new Server(
@@ -279,6 +281,55 @@ class TatumMCPServer {
     }
   }
 
+  private async executeSolanaNftTool(name: string, args: any): Promise<any> {
+    // Initialize solana nft service if needed
+    if (!this.solanaNftService) {
+      this.apiClient ??= await this.initializeApiClient();
+      this.solanaNftService = new SolanaNftService(this.apiClient);
+    }
+
+    switch (name) {
+      case 'solana_mint_nft':
+        if (!args.chain || !args.to || !args.contractAddress || !args.metadata) {
+          throw new McpError(ErrorCode.InvalidParams, 'Missing required parameters: chain, to, contractAddress, metadata');
+        }
+        return await this.solanaNftService.mintNft(args);
+      
+      case 'solana_mint_nft_kms':
+        if (!args.chain || !args.to || !args.contractAddress || !args.metadata || !args.signatureId) {
+          throw new McpError(ErrorCode.InvalidParams, 'Missing required parameters: chain, to, contractAddress, metadata, signatureId');
+        }
+        return await this.solanaNftService.mintNftKms(args);
+      
+      case 'solana_transfer_nft':
+        if (!args.chain || !args.to || !args.contractAddress || !args.tokenId || !args.from) {
+          throw new McpError(ErrorCode.InvalidParams, 'Missing required parameters: chain, to, contractAddress, tokenId, from');
+        }
+        return await this.solanaNftService.transferNft(args);
+      
+      case 'solana_transfer_nft_kms':
+        if (!args.chain || !args.to || !args.contractAddress || !args.tokenId || !args.from || !args.signatureId) {
+          throw new McpError(ErrorCode.InvalidParams, 'Missing required parameters: chain, to, contractAddress, tokenId, from, signatureId');
+        }
+        return await this.solanaNftService.transferNftKms(args);
+      
+      case 'solana_verify_nft':
+        if (!args.chain || !args.tokenId || !args.contractAddress) {
+          throw new McpError(ErrorCode.InvalidParams, 'Missing required parameters: chain, tokenId, contractAddress');
+        }
+        return await this.solanaNftService.verifyNft(args);
+      
+      case 'solana_verify_nft_kms':
+        if (!args.chain || !args.tokenId || !args.contractAddress || !args.signatureId) {
+          throw new McpError(ErrorCode.InvalidParams, 'Missing required parameters: chain, tokenId, contractAddress, signatureId');
+        }
+        return await this.solanaNftService.verifyNftKms(args);
+      
+      default:
+        throw new McpError(ErrorCode.MethodNotFound, `Unknown solana nft tool: ${name}`);
+    }
+  }
+
 
 
   private formatResponseData(data: any): string | null {
@@ -290,7 +341,7 @@ class TatumMCPServer {
 
   private setupHandlers(): void {
     this.server.setRequestHandler(ListToolsRequestSchema, async () => {
-      // Combine gateway, data, and bitcoin tools
+      // Combine gateway, data, bitcoin, and solana nft tools
       const allTools = [
         ...GATEWAY_TOOLS.map(tool => ({
           name: tool.name,
@@ -305,6 +356,11 @@ class TatumMCPServer {
         ...BITCOIN_TOOLS.map(tool => ({
           name: tool.name,
           description: `[bitcoin] ${tool.description}`,
+          inputSchema: tool.inputSchema
+        })),
+        ...SOLANA_NFT_TOOLS.map(tool => ({
+          name: tool.name,
+          description: `[solana-nft] ${tool.description}`,
           inputSchema: tool.inputSchema
         }))
       ];
@@ -341,6 +397,16 @@ class TatumMCPServer {
         } else if (BITCOIN_TOOLS.some(tool => tool.name === name)) {
           // Handle bitcoin tools
           result = await this.executeBitcoinTool(name, args);
+          return this.buildResponse({
+            success: !result.error,
+            data: this.formatResponseData(result.data),
+            error: result.error,
+            status: result.status,
+            endpoint: null
+          });
+        } else if (SOLANA_NFT_TOOLS.some(tool => tool.name === name)) {
+          // Handle solana nft tools
+          result = await this.executeSolanaNftTool(name, args);
           return this.buildResponse({
             success: !result.error,
             data: this.formatResponseData(result.data),
@@ -390,8 +456,8 @@ class TatumMCPServer {
     
     const transport = new StdioServerTransport();
     
-    const totalToolCount = GATEWAY_TOOLS.length + DATA_TOOLS.length + BITCOIN_TOOLS.length;
-    console.error(`Loaded ${totalToolCount} tools (0 regular + ${GATEWAY_TOOLS.length} gateway + ${DATA_TOOLS.length} data + ${BITCOIN_TOOLS.length} bitcoin)`);
+    const totalToolCount = GATEWAY_TOOLS.length + DATA_TOOLS.length + BITCOIN_TOOLS.length + SOLANA_NFT_TOOLS.length;
+    console.error(`Loaded ${totalToolCount} tools (0 regular + ${GATEWAY_TOOLS.length} gateway + ${DATA_TOOLS.length} data + ${BITCOIN_TOOLS.length} bitcoin + ${SOLANA_NFT_TOOLS.length} solana-nft)`);
     
     await this.server.connect(transport);
     console.error('Tatum MCP Server ready');

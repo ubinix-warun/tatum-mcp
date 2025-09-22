@@ -70,6 +70,15 @@ Add this server to your MCP client configuration:
 - **check_malicous_address** - Check if address is malicious
 - **get_exchange_rate** - Get real-time exchange rates
 
+### Solana NFT Operations (6 tools)
+
+- **solana_mint_nft** - Mint an NFT on Solana blockchain using Tatum API
+- **solana_mint_nft_kms** - Mint an NFT on Solana blockchain using Tatum KMS
+- **solana_transfer_nft** - Transfer an NFT on Solana blockchain using Tatum API
+- **solana_transfer_nft_kms** - Transfer an NFT on Solana blockchain using Tatum KMS
+- **solana_verify_nft** - Verify an NFT in a collection on Solana blockchain
+- **solana_verify_nft_kms** - Verify an NFT in a collection using Tatum KMS
+
 ### RPC Gateways (4 tools)
 
 - **gateway_get_supported_chains** - Get all supported blockchain networks
@@ -92,6 +101,124 @@ Add this server to your MCP client configuration:
 - **Alternative Coins**: Litecoin, Dogecoin, Bitcoin Cash
 - **Smart Contract Platforms**: Solana, Cardano, Tezos
 - **Enterprise**: Stellar, Ripple, EOS
+
+## 🎨 Solana NFT Operations
+
+The MCP server includes comprehensive Solana NFT functionality through Tatum's API, supporting both regular API calls and KMS (Key Management Service) operations for enhanced security.
+
+### NFT Minting
+
+Create new NFTs on Solana with metadata support:
+
+```typescript
+// Regular minting with private key
+{
+  "tool": "solana_mint_nft",
+  "arguments": {
+    "chain": "SOL",
+    "to": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+    "contractAddress": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+    "metadata": {
+      "name": "My Awesome NFT",
+      "description": "A unique digital collectible",
+      "image": "https://example.com/image.png",
+      "attributes": [
+        {
+          "trait_type": "Rarity",
+          "value": "Legendary"
+        }
+      ]
+    },
+    "fromPrivateKey": "your-private-key"
+  }
+}
+
+// KMS minting for enhanced security
+{
+  "tool": "solana_mint_nft_kms",
+  "arguments": {
+    "chain": "SOL",
+    "to": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+    "contractAddress": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+    "metadata": {
+      "name": "My Awesome NFT",
+      "description": "A unique digital collectible"
+    },
+    "signatureId": "26d3883e-4e17-48b3-a0ee-09a3e484ac83",
+    "index": 0
+  }
+}
+```
+
+### NFT Transfer
+
+Transfer NFT ownership between Solana addresses:
+
+```typescript
+// Regular transfer with private key
+{
+  "tool": "solana_transfer_nft",
+  "arguments": {
+    "chain": "SOL",
+    "to": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+    "contractAddress": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+    "tokenId": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+    "from": "2fmz8SuNVyxEP6QwKQs6LNaT2ATszySPEJdhUDesxktc",
+    "fromPrivateKey": "your-private-key"
+  }
+}
+
+// KMS transfer for enhanced security
+{
+  "tool": "solana_transfer_nft_kms",
+  "arguments": {
+    "chain": "SOL",
+    "to": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+    "contractAddress": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+    "tokenId": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+    "from": "2fmz8SuNVyxEP6QwKQs6LNaT2ATszySPEJdhUDesxktc",
+    "signatureId": "26d3883e-4e17-48b3-a0ee-09a3e484ac83",
+    "index": 0
+  }
+}
+```
+
+### NFT Verification
+
+Verify NFT authenticity and collection membership:
+
+```typescript
+// Regular verification
+{
+  "tool": "solana_verify_nft",
+  "arguments": {
+    "chain": "SOL",
+    "tokenId": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+    "contractAddress": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+    "fromPrivateKey": "your-private-key"
+  }
+}
+
+// KMS verification
+{
+  "tool": "solana_verify_nft_kms",
+  "arguments": {
+    "chain": "SOL",
+    "tokenId": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+    "contractAddress": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+    "signatureId": "26d3883e-4e17-48b3-a0ee-09a3e484ac83",
+    "index": 0
+  }
+}
+```
+
+### Features
+
+- **Type Safety**: Full TypeScript support with comprehensive type definitions
+- **Error Handling**: Robust error handling with retry logic and detailed error messages
+- **KMS Support**: Enhanced security through Tatum's Key Management Service
+- **Validation**: Comprehensive input validation for Solana addresses and metadata
+- **Metadata Support**: Full NFT metadata support including attributes and external URLs
 
 ## 📖 Documentation
 

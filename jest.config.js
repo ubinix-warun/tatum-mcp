@@ -11,7 +11,7 @@ export default {
     '!src/**/*.d.ts',
     '!src/**/*.test.ts'
   ],
-  moduleNameMapping: {
+  moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1'
   }
 };
